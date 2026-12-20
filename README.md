@@ -1,7 +1,7 @@
 # Glyptodont
 
-Use this gem if you want to avoid deploying code to production without doing all
-of your to-dos.
+Use this gem, or its Docker image, if you want to avoid deploying code to
+production without doing all of your to-dos.
 
 ## Introduction
 
@@ -9,7 +9,7 @@ All of the glyptodonts have fossilised. This is a tool to ensure that your TODOs
 are eradicated before this can happen to them.
 
 If you've ever been caught out because a TODO in production code has not been
-_done_, this gem is for ***you***!
+_done_, this tool is for ***you***!
 
 ## Development status [![Ruby](https://github.com/johnsyweb/glyptodont/actions/workflows/main.yml/badge.svg)](https://github.com/johnsyweb/glyptodont/actions/workflows/main.yml)
 
@@ -17,7 +17,7 @@ This was written after I was bitten by a TODO not being _done_ at work. I expect
 to build it into our CI pipeline and see what it catches.
 
 [Dependabot](https://docs.github.com/en/code-security/dependabot) is configured
-to open PRs for Bundler and GitHub Actions (weekly). A workflow enables
+to open PRs for Bundler, Docker and GitHub Actions (weekly). A workflow enables
 auto-merge on those PRs so GitHub merges them when required status checks pass.
 
 After checking out the project, install [Mise](https://mise.jdx.dev/) (the only
@@ -29,6 +29,17 @@ when needed; you can also run `script/console` for an interactive prompt.
 
 To install this gem onto your local machine, run `bundle exec rake install`.
 
+The [`Dockerfile`](Dockerfile) builds the gem from this checkout, so the image
+always contains the code in the working tree. To try it, install
+[Docker](https://docs.docker.com/get-docker/) and run:
+
+```sh
+docker build --tag glyptodont .
+docker run --rm --volume "$PWD:/src" glyptodont --directory /src
+```
+
+CI builds the image and scans this repository with it on every push.
+
 ### Releasing
 
 This project uses [Conventional Commits](https://www.conventionalcommits.org/).
@@ -38,10 +49,16 @@ Releases can be created in two ways.
 [Release Please](https://github.com/googleapis/release-please-action) runs on pushes to
 `main`/`master`. It opens a **Release PR** that updates `lib/glyptodont/version.rb` and
 `CHANGELOG.md` from conventional commits. Merge that PR to create the Git tag and
-GitHub Release; the gem is then published to [rubygems.org](https://rubygems.org) via
-[Trusted Publishing](https://guides.rubygems.org/trusted-publishing/) (no API key in CI), and the
-Docker image is published to [Docker Hub](https://hub.docker.com/r/johnsyweb/glyptodont) using the
-`DOCKERHUB_USERNAME` repository variable and `DOCKERHUB_TOKEN` repository secret.
+GitHub Release. Publishing that release triggers two workflows:
+
+- **Publish gem** pushes the gem to [rubygems.org](https://rubygems.org) via
+  [Trusted Publishing](https://guides.rubygems.org/trusted-publishing/) (no API key in CI).
+- **Publish image** builds the Docker image for `linux/amd64` and `linux/arm64`, pushes it to
+  [Docker Hub](https://hub.docker.com/r/johnsyweb/glyptodont) tagged with the version (for example
+  `1.2.0`, `1.2` and `1`) and `latest`, and updates the Docker Hub description from this README. It
+  needs the `DOCKERHUB_USERNAME` repository variable and the `DOCKERHUB_TOKEN` repository secret (a
+  Docker Hub access token with read and write permissions).
+
 Release Please authenticates with the `RELEASE_PLEASE_TOKEN` repository secret (a personal access
 token with read and write access to contents and pull requests), because releases created with the
 default `GITHUB_TOKEN` do not trigger the publishing workflows.
@@ -53,6 +70,9 @@ With [git-cliff](https://git-cliff.org/) installed (e.g. `mise install`):
 2. Commit the version bump.
 3. Run `bundle exec rake release` to create the tag, push it, and publish the gem.
 4. Run `rake changelog` (or `mise exec -- rake changelog`), then commit and push the updated `CHANGELOG.md`.
+
+Pushing a tag does not publish the Docker image. Only publishing a GitHub Release does, for example
+with `gh release create v0.4.0`, which also triggers the **Publish gem** workflow.
 
 ## Getting started [![Gem version](https://img.shields.io/gem/v/glyptodont.svg?style=flat-square)](https://github.com/johnsyweb/glyptodont) [![Gem downloads](https://img.shields.io/gem/dt/glyptodont.svg?style=flat-square)](https://rubygems.org/gems/glyptodont)
 
@@ -80,6 +100,18 @@ Or run it in a container, so that your CI agents don't need Ruby:
 docker run --rm -v "$PWD:/src" johnsyweb/glyptodont:latest --directory /src
 ```
 
+### Docker image
+
+The [`johnsyweb/glyptodont`](https://hub.docker.com/r/johnsyweb/glyptodont) image
+contains Glyptodont, Ruby and Git, for `linux/amd64` and `linux/arm64`. Its
+entrypoint is `glyptodont`, so everything after the image name is passed as
+command-line options.
+
+- Mount the repository to scan at `/src` and pass `--directory /src`.
+- Use the `latest` tag for the newest release, or pin a release with a tag such
+  as `1.2.0`, `1.2` or `1`.
+- The mounted repository may be owned by any user, as is usual on CI agents.
+
 For usage, command-line options, configuration (`.glyptodont.yaml`), and CI
 examples (GitHub Actions, Buildkite, Docker), see the [documentation](https://www.johnsy.com/glyptodont/).
 
@@ -90,9 +122,16 @@ be skipped entirely, while source files continue to be checked.
 
 ## Requirements
 
+To run Glyptodont, either:
+
+- Ruby 3.2 or later and Git, to use the gem; or
+- [Docker](https://docs.docker.com/get-docker/), to use the image.
+
+To develop it:
+
 - [Mise](https://mise.jdx.dev/) — install once; `script/setup` uses it to install
   Ruby and CMake from `.tool-versions`.
-- Git — for development and for the rugged gem at runtime.
+- Docker — optional, only to build and try the image.
 
 ## Contributing
 
@@ -104,7 +143,7 @@ conduct](https://github.com/johnsyweb/glyptodont/blob/master/CODE_OF_CONDUCT.md)
 
 ## License [![license](https://img.shields.io/github/license/mashape/apistatus.svg?style=flat-square)](https://github.com/johnsyweb/glyptodont/blob/HEAD/LICENSE.txt)
 
-The gem is available as open source under the terms of the [MIT License](https://opensource.org/licenses/MIT).
+The gem and the Docker image are available as open source under the terms of the [MIT License](https://opensource.org/licenses/MIT).
 
 ## Code of Conduct
 
