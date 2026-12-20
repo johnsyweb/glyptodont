@@ -42,6 +42,9 @@ GitHub Release; the gem is then published to [rubygems.org](https://rubygems.org
 [Trusted Publishing](https://guides.rubygems.org/trusted-publishing/) (no API key in CI), and the
 Docker image is published to [Docker Hub](https://hub.docker.com/r/johnsyweb/glyptodont) using the
 `DOCKERHUB_USERNAME` repository variable and `DOCKERHUB_TOKEN` repository secret.
+Release Please authenticates with the `RELEASE_PLEASE_TOKEN` repository secret (a personal access
+token with read and write access to contents and pull requests), because releases created with the
+default `GITHUB_TOKEN` do not trigger the publishing workflows.
 
 **Manual release**  
 With [git-cliff](https://git-cliff.org/) installed (e.g. `mise install`):
