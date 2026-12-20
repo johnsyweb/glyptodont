@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0](https://github.com/johnsyweb/glyptodont/compare/v1.1.0...v1.2.0) (2026-12-20)
+
+
+### Features
+
+* build and publish the Docker image from this repository ([b6b2c54](https://github.com/johnsyweb/glyptodont/commit/b6b2c540b3138a814d698347c6f9192adc0e4b1f))
+* publish the Docker image to Docker Hub on release ([dc3e5f3](https://github.com/johnsyweb/glyptodont/commit/dc3e5f385687ce20a64eaed455601a6643f01ab7))
+
 ## [1.1.0](https://github.com/johnsyweb/glyptodont/compare/v1.0.0...v1.1.0) (2026-03-11)
 
 
