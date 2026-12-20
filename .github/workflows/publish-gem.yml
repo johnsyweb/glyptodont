@@ -28,9 +28,6 @@ jobs:
       - name: Set up Mise
         uses: jdx/mise-action@v5.6.2
         with:
-          tool_versions: |
-            ruby 4.0
-            cmake
           cache: true
 
       - name: Install Bundler and gems
