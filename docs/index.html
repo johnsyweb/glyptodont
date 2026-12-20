@@ -198,6 +198,7 @@ documentation_files:
 
         <h3 id="use-in-cicd">Use in CI/CD</h3>
         <p>Run <code>glyptodont</code> (or <code>bundle exec glyptodont</code>) after checkout. If the repo exceeds your limits, the command exits non-zero and the pipeline fails.</p>
+        <p>Glyptodont works out how old a TODO is from the Git history, so check out the full history. In a shallow clone every TODO appears to have been written by the latest commit, and nothing ever looks stale.</p>
 
         <h3 id="github-actions">GitHub Actions</h3>
         <p>Add a job that installs Ruby, installs the gem, and runs Glyptodont. Example:</p>
@@ -205,7 +206,9 @@ documentation_files:
   glyptodont:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
