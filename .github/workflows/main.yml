@@ -46,6 +46,22 @@ jobs:
           fi
           ./script/check-commit-messages "$range"
 
+  docker:
+    needs: commit-messages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Build image
+        run: docker build --tag glyptodont .
+
+      - name: Print version
+        run: docker run --rm glyptodont --version
+
+      - name: Check TODOs using the image
+        run: docker run --rm --volume "$PWD:/src" glyptodont --directory /src
+
   build:
     needs: commit-messages
     strategy:
