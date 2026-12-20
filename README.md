@@ -112,8 +112,76 @@ command-line options.
   as `1.2.0`, `1.2` or `1`.
 - The mounted repository may be owned by any user, as is usual on CI agents.
 
-For usage, command-line options, configuration (`.glyptodont.yaml`), and CI
-examples (GitHub Actions, Buildkite, Docker), see the [documentation](https://www.johnsy.com/glyptodont/).
+### Use in CI
+
+Run Glyptodont after checking out your code. It exits non-zero when there are too
+many TODOs, or they are too old, so the pipeline fails.
+
+Glyptodont works out how old a TODO is from the Git history, so check out the full
+history. In a shallow clone every TODO appears to have been written by the latest
+commit, and nothing ever looks stale.
+
+#### GitHub Actions
+
+```yaml
+jobs:
+  glyptodont:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+
+      - name: Install Glyptodont
+        run: gem install glyptodont
+
+      - name: Check TODOs
+        run: glyptodont --threshold 5 --max-age 7
+```
+
+To use the Docker image instead, replace the three steps after the checkout with:
+
+```yaml
+      - name: Check TODOs
+        run: docker run --rm --volume "$PWD:/src" johnsyweb/glyptodont:latest --directory /src --threshold 5 --max-age 7
+```
+
+#### Buildkite
+
+Buildkite clones the full history by default. Your agents need Ruby and CMake to
+install the gem:
+
+```yaml
+steps:
+  - label: ":scroll: Glyptodont - Getting TODOs Done!"
+    command: |
+      gem install glyptodont
+      glyptodont --threshold 5 --max-age 7
+```
+
+Or use the Docker image with the
+[Docker plugin](https://github.com/buildkite-plugins/docker-buildkite-plugin), so
+that your agents need only Docker:
+
+```yaml
+steps:
+  - label: ":scroll: Glyptodont - Getting TODOs Done!"
+    plugins:
+      - docker#v5.15.0:
+          image: "johnsyweb/glyptodont:latest"
+          command: ["--directory", "/src", "--threshold", "5", "--max-age", "7"]
+          mount-checkout: false
+          volumes:
+            - ".:/src"
+          workdir: /tmp
+```
+
+For all of the command-line options and configuration (`.glyptodont.yaml`), see the
+[documentation](https://www.johnsy.com/glyptodont/).
 
 To avoid TODO-style comments in documentation and changelogs causing noise, you
 can list whole documentation files in the `documentation_files` key in
