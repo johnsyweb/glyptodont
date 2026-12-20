@@ -1,0 +1,40 @@
+# Keep the Docker Hub overview in step with the README, and the short description
+# in step with the repository description (Docker Hub allows at most 100 characters).
+# Needs the DOCKERHUB_USERNAME variable and a DOCKERHUB_TOKEN secret whose access
+# token has read, write and delete permissions, which Docker Hub requires to edit
+# a repository's description.
+
+name: Docker Hub description
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - README.md
+      - .github/workflows/docker-hub-description.yml
+  workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Update Docker Hub description
+        uses: peter-evans/dockerhub-description@v5
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: johnsyweb/glyptodont
+          short-description: ${{ github.event.repository.description }}
+          readme-filepath: README.md
