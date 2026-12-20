@@ -62,9 +62,12 @@ The **Docker Hub description** workflow copies this README to the Docker Hub ove
 repository description to the Docker Hub short description (at most 100 characters), whenever the
 README changes on `main`. It can also be run by hand, and uses the same variable and secret.
 
-Release Please authenticates with the `RELEASE_PLEASE_TOKEN` repository secret (a personal access
-token with read and write access to contents and pull requests), because releases created with the
-default `GITHUB_TOKEN` do not trigger the publishing workflows.
+Release Please authenticates as a GitHub App, using the `RELEASE_PLEASE_APP_CLIENT_ID` repository
+variable and the `RELEASE_PLEASE_APP_PRIVATE_KEY` repository secret. The app needs read and write
+access to contents, pull requests and issues, and must be installed on this repository. It is used
+instead of the default `GITHUB_TOKEN` because releases created with `GITHUB_TOKEN` do not trigger the
+publishing workflows, and instead of a personal access token because GitHub signs the commits that an
+app makes, which this repository requires on `main`.
 
 **Manual release**  
 With [git-cliff](https://git-cliff.org/) installed (e.g. `mise install`):
