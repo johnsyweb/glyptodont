@@ -124,6 +124,7 @@
                 <li><a href="#use-in-cicd">Use in CI/CD</a></li>
                 <li><a href="#github-actions">GitHub Actions</a></li>
                 <li><a href="#buildkite">Buildkite</a></li>
+                <li><a href="#docker">Docker</a></li>
               </ul>
             </li>
             <li><a href="#where">Where?</a></li>
@@ -242,16 +243,29 @@ documentation_files:
         <p>If your pipeline already uses Bundler (e.g. <code>bundle install</code> in an earlier step), add <code>gem "glyptodont"</code> to the Gemfile and run:</p>
         <pre><code>  - label: "Check TODOs"
     command: bundle exec glyptodont</code></pre>
-        <p><strong>Using Docker:</strong> You can run Glyptodont in a container so the agent doesn’t need Ruby. See <a href="https://github.com/johnsyweb/glyptodont-docker">glyptodont-docker</a> for an image and example:</p>
-        <pre><code>  - label: "Check TODOs"
-    command: docker run --rm -v "$(pwd):/repo" johnsyweb/glyptodont-docker glyptodont --directory /repo</code></pre>
-        <p>(Adjust the image name and mount path to match the image you use.)</p>
+        <p>If your agents don’t have Ruby, <a href="#docker">use the Docker image</a> instead.</p>
+
+        <h3 id="docker">Docker</h3>
+        <p>The <a href="https://hub.docker.com/r/johnsyweb/glyptodont">johnsyweb/glyptodont</a> image contains Glyptodont and its dependencies, so your CI agents don’t need Ruby. A new image is published for each release, tagged with the version (e.g. <code>1.2.0</code>, <code>1.2</code> and <code>1</code>) and <code>latest</code>.</p>
+        <pre><code>docker pull johnsyweb/glyptodont:latest</code></pre>
+        <p>Mount your repository at <code>/src</code> and pass any <a href="#command-line-options">command-line options</a>:</p>
+        <pre><code>docker run --rm -v "$(pwd):/src" johnsyweb/glyptodont:latest --directory /src</code></pre>
+        <p>To run it as a Buildkite step with the <a href="https://github.com/buildkite-plugins/docker-buildkite-plugin">Docker plugin</a>:</p>
+        <pre><code>  - label: ":scroll: Glyptodont - Getting TODOs Done!"
+    plugins:
+      - docker#v5.15.0:
+          image: "johnsyweb/glyptodont:latest"
+          command: ["-d", "/src"]
+          mount-checkout: false
+          volumes:
+            - ".:/src"
+          workdir: /tmp</code></pre>
 
         <h2 id="where">Where?</h2>
         <ul>
           <li><strong>Source:</strong> <a href="https://github.com/johnsyweb/glyptodont">github.com/johnsyweb/glyptodont</a></li>
           <li><strong>Gem:</strong> <a href="https://rubygems.org/gems/glyptodont">rubygems.org/gems/glyptodont</a></li>
-          <li><strong>Docker (community):</strong> <a href="https://github.com/johnsyweb/glyptodont-docker">github.com/johnsyweb/glyptodont-docker</a> — for running in CI without installing Ruby on the agent</li>
+          <li><strong>Docker:</strong> <a href="https://hub.docker.com/r/johnsyweb/glyptodont">hub.docker.com/r/johnsyweb/glyptodont</a> — for running in CI without installing Ruby on the agent</li>
         </ul>
       </div>
     </div>
