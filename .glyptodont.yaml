@@ -17,5 +17,5 @@ ignore:
   - spec/glyptodont/checkers/counter_spec.rb:20
   - spec/glyptodont/checkers/counter_spec.rb:28
   - spec/glyptodont/todo_researcher_spec.rb:10
-  - spec/glyptodont/todo_researcher_spec.rb:33
-  - spec/glyptodont/todo_researcher_spec.rb:34
+  - spec/glyptodont/todo_researcher_spec.rb:31
+  - spec/glyptodont/todo_researcher_spec.rb:32

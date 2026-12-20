@@ -9,16 +9,14 @@ RSpec.describe Glyptodont::TodoResearcher do
   let(:ignore) { Set.new }
   let(:keywords) { %w[TODO] }
   let(:documentation_files) { [] }
-  let(:git) { instance_double(Git::Base) }
+  let(:git) { instance_double(Git.const_defined?(:Repository) ? Git::Repository : Git::Base) }
 
   before do
     allow(Git).to receive(:open).with(directory).and_return(git)
 
     repository = instance_double(Rugged::Repository)
     blame = instance_double(Rugged::Blame)
-    # rubocop:disable RSpec/VerifiedDoubles
-    line_info = double("Rugged::Blame::Hunk")
-    # rubocop:enable RSpec/VerifiedDoubles
+    line_info = double("Rugged::Blame::Hunk") # rubocop:disable RSpec/VerifiedDoubles
 
     allow(Rugged::Repository).to receive(:new).with(directory).and_return(repository)
     allow(Rugged::Blame).to receive(:new).and_return(blame)

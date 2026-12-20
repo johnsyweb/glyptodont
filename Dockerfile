@@ -1,0 +1,23 @@
+FROM ruby:3-slim AS builder
+RUN apt-get update \
+  && apt-get install --yes --no-install-recommends build-essential cmake git libssl-dev libzstd-dev pkg-config zlib1g-dev \
+  && rm -rf /var/lib/apt/lists/*
+WORKDIR /src
+COPY . .
+RUN git config --global --add safe.directory /src \
+  && gem build glyptodont.gemspec \
+  && gem install --no-document glyptodont-*.gem \
+  && rm -rf /usr/local/bundle/cache /usr/local/bundle/gems/rugged-*/vendor /usr/local/bundle/gems/rugged-*/ext
+
+FROM ruby:3-slim
+LABEL maintainer="Pete Johns <paj+docker@johnsy.com>"
+LABEL org.opencontainers.image.source="https://github.com/johnsyweb/glyptodont"
+LABEL org.opencontainers.image.description="Use this image if you have ever deployed code to production without doing all of your to-dos"
+LABEL org.opencontainers.image.licenses="MIT"
+RUN apt-get update \
+  && apt-get install --yes --no-install-recommends git \
+  && rm -rf /var/lib/apt/lists/*
+RUN git config --system --add safe.directory '*'
+COPY --from=builder /usr/local/bundle /usr/local/bundle
+CMD ["--help"]
+ENTRYPOINT ["glyptodont"]

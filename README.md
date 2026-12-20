@@ -39,7 +39,9 @@ Releases can be created in two ways.
 `main`/`master`. It opens a **Release PR** that updates `lib/glyptodont/version.rb` and
 `CHANGELOG.md` from conventional commits. Merge that PR to create the Git tag and
 GitHub Release; the gem is then published to [rubygems.org](https://rubygems.org) via
-[Trusted Publishing](https://guides.rubygems.org/trusted-publishing/) (no API key in CI).
+[Trusted Publishing](https://guides.rubygems.org/trusted-publishing/) (no API key in CI), and the
+Docker image is published to [Docker Hub](https://hub.docker.com/r/johnsyweb/glyptodont) using the
+`DOCKERHUB_USERNAME` repository variable and `DOCKERHUB_TOKEN` repository secret.
 
 **Manual release**  
 With [git-cliff](https://git-cliff.org/) installed (e.g. `mise install`):
@@ -67,6 +69,12 @@ Or install it yourself as:
 
 ```sh
 gem install glyptodont
+```
+
+Or run it in a container, so that your CI agents don't need Ruby:
+
+```sh
+docker run --rm -v "$PWD:/src" johnsyweb/glyptodont:latest --directory /src
 ```
 
 For usage, command-line options, configuration (`.glyptodont.yaml`), and CI
@@ -100,8 +108,3 @@ The gem is available as open source under the terms of the [MIT License](https:/
 Everyone interacting in the Glyptodont project's codebases, issue trackers, chat
 rooms and mailing lists is expected to follow the [code of
 conduct](https://github.com/johnsyweb/glyptodont/blob/master/CODE_OF_CONDUCT.md).
-
-## See also
-
-<https://github.com/johnsyweb/glyptodont-docker> to run this in a container,
-ideal for your CI pipeline.
