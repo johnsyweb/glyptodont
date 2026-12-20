@@ -16,9 +16,7 @@ RSpec.describe Glyptodont::TodoResearcher do
 
     repository = instance_double(Rugged::Repository)
     blame = instance_double(Rugged::Blame)
-    # rubocop:disable RSpec/VerifiedDoubles
-    line_info = double("Rugged::Blame::Hunk")
-    # rubocop:enable RSpec/VerifiedDoubles
+    line_info = double("Rugged::Blame::Hunk") # rubocop:disable RSpec/VerifiedDoubles
 
     allow(Rugged::Repository).to receive(:new).with(directory).and_return(repository)
     allow(Rugged::Blame).to receive(:new).and_return(blame)
