@@ -17,6 +17,7 @@ LABEL org.opencontainers.image.licenses="MIT"
 RUN apt-get update \
   && apt-get install --yes --no-install-recommends git \
   && rm -rf /var/lib/apt/lists/*
+RUN git config --system --add safe.directory '*'
 COPY --from=builder /usr/local/bundle /usr/local/bundle
 CMD ["--help"]
 ENTRYPOINT ["glyptodont"]
