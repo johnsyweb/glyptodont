@@ -9,7 +9,7 @@ RSpec.describe Glyptodont::TodoResearcher do
   let(:ignore) { Set.new }
   let(:keywords) { %w[TODO] }
   let(:documentation_files) { [] }
-  let(:git) { instance_double(Git::Base) }
+  let(:git) { instance_double(Git.const_defined?(:Repository) ? Git::Repository : Git::Base) }
 
   before do
     allow(Git).to receive(:open).with(directory).and_return(git)
