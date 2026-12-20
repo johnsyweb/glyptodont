@@ -55,9 +55,12 @@ GitHub Release. Publishing that release triggers two workflows:
   [Trusted Publishing](https://guides.rubygems.org/trusted-publishing/) (no API key in CI).
 - **Publish image** builds the Docker image for `linux/amd64` and `linux/arm64`, pushes it to
   [Docker Hub](https://hub.docker.com/r/johnsyweb/glyptodont) tagged with the version (for example
-  `1.2.0`, `1.2` and `1`) and `latest`, and updates the Docker Hub description from this README. It
-  needs the `DOCKERHUB_USERNAME` repository variable and the `DOCKERHUB_TOKEN` repository secret (a
-  Docker Hub access token with read and write permissions).
+  `1.2.0`, `1.2` and `1`) and `latest`. It needs the `DOCKERHUB_USERNAME` repository variable and the
+  `DOCKERHUB_TOKEN` repository secret (a Docker Hub access token with read, write and delete permissions).
+
+The **Docker Hub description** workflow copies this README to the Docker Hub overview, and the
+repository description to the Docker Hub short description (at most 100 characters), whenever the
+README changes on `main`. It can also be run by hand, and uses the same variable and secret.
 
 Release Please authenticates with the `RELEASE_PLEASE_TOKEN` repository secret (a personal access
 token with read and write access to contents and pull requests), because releases created with the
