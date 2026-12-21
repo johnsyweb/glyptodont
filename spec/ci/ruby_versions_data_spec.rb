@@ -7,6 +7,8 @@ RSpec.describe "ci/ruby_versions.json" do # rubocop:disable RSpec/DescribeClass
 
   let(:mise_ruby) { File.read(File.expand_path("../../mise.toml", __dir__))[/^ruby = "(.+)"$/, 1] }
 
+  let(:docker_ruby) { File.read(File.expand_path("../../Dockerfile", __dir__))[/^ARG RUBY_VERSION=(.+)$/, 1] }
+
   it "has a default that is one of the supported versions" do
     expect(versions["supported"]).to include(versions["default"])
   end
@@ -17,5 +19,9 @@ RSpec.describe "ci/ruby_versions.json" do # rubocop:disable RSpec/DescribeClass
 
   it "has a default that development uses in mise.toml" do
     expect(mise_ruby).to eq(versions["default"])
+  end
+
+  it "has a default that the Docker image uses" do
+    expect(docker_ruby).to eq(versions["default"])
   end
 end

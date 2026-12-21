@@ -103,7 +103,7 @@ docker run --rm -v "$PWD:/src" johnsyweb/glyptodont:latest --directory /src
 ### Docker image
 
 The [`johnsyweb/glyptodont`](https://hub.docker.com/r/johnsyweb/glyptodont) image
-contains Glyptodont, Ruby and Git, for `linux/amd64` and `linux/arm64`. Its
+contains Glyptodont, Ruby (the default Ruby) and Git, for `linux/amd64` and `linux/arm64`. Its
 entrypoint is `glyptodont`, so everything after the image name is passed as
 command-line options.
 
