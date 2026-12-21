@@ -210,8 +210,10 @@ To develop it:
 ## Contributing
 
 Bug reports and pull requests are welcome on GitHub at
-<https://github.com/johnsyweb/glyptodont>. This project is intended to be a
-safe, welcoming space for collaboration, and contributors are expected to adhere
+<https://github.com/johnsyweb/glyptodont>. The [glossary](GLOSSARY.md) defines
+the terms used for Ruby versions (supported, default, preview and floor). This
+project is intended to be a safe, welcoming space for collaboration, and
+contributors are expected to adhere
 to the [code of
 conduct](https://github.com/johnsyweb/glyptodont/blob/master/CODE_OF_CONDUCT.md).
 
