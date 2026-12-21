@@ -1,0 +1,11 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>johnsyweb/renovate-config"],
+  "packageRules": [
+    {
+      "description": "The Update Ruby versions workflow owns every Ruby version",
+      "matchPackageNames": ["ruby"],
+      "enabled": false
+    }
+  ]
+}
