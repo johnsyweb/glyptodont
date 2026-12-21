@@ -46,7 +46,7 @@ jobs:
               range="$before..${{ github.sha }}"
             fi
           fi
-          ./script/check-commit-messages "$range"
+          ./mise-tasks/check-commit-messages "$range"
 
   docker:
     needs: commit-messages
@@ -98,4 +98,4 @@ jobs:
           bundle install --jobs 4 --retry 3
 
       - name: Run the CI build
-        run: ./script/cibuild
+        run: mise run cibuild

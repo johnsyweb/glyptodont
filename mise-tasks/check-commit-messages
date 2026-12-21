@@ -1,6 +1,7 @@
 #!/bin/sh
+#MISE description="Check that commit messages follow Conventional Commits"
 # Check that commit messages in the given range follow Conventional Commits.
-# Usage: script/check-commit-messages [range]
+# Usage: mise run check-commit-messages [range]
 #   range: git revision range (e.g. HEAD~3..HEAD or abc..HEAD); default HEAD.
 # If .github/conventional-commits-since exists and contains a ref, only commits
 # at or after that ref are checked (older commits are ignored).

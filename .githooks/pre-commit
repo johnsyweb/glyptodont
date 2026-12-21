@@ -1,13 +1,14 @@
 #!/bin/sh
 # Run project checks before allowing a commit.
-# Requires Mise and script/test (RuboCop + RSpec).
+# Requires Mise: https://mise.jdx.dev/
 
 set -e
 
 cd "$(git rev-parse --show-toplevel)"
 
-if [ -f "mise.toml" ] && command -v mise >/dev/null 2>&1; then
-  mise exec -- ./script/test
-else
-  ./script/test
+if ! command -v mise >/dev/null 2>&1; then
+  echo "pre-commit: Mise is required. Install it from https://mise.jdx.dev/" >&2
+  exit 1
 fi
+
+exec mise run cibuild
