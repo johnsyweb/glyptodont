@@ -64,10 +64,11 @@ workflow from the Actions tab.
 
 When the oldest supported Ruby is newer than the floor (the oldest Ruby that the
 gem supports), the same workflow opens a separate pull request, labelled
-`ruby-floor`, that raises `required_ruby_version`, RuboCop's `TargetRubyVersion`
-and the Requirements below, along with the same update to the supported Rubies, so
-that its own CI no longer tests the Ruby it drops. It is a breaking change (`feat!`), so it is never
-merged automatically: merging it makes Release Please propose a major release.
+`ruby-floor`, that raises `required_ruby_version`, RuboCop's `TargetRubyVersion`,
+the Requirements below and the website's metadata, along with the same update to
+the supported Rubies, so that its own CI no longer tests the Ruby it drops. It is
+a breaking change (`feat!`), so it is never merged automatically: merging it
+makes Release Please propose a major release.
 
 The workflow authenticates as the same GitHub App as Release Please (see below),
 which needs read and write access to contents, pull requests and issues (the last

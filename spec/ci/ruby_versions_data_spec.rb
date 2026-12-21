@@ -26,12 +26,20 @@ RSpec.describe "ci/ruby_versions.json" do # rubocop:disable RSpec/DescribeClass
   end
 
   describe "the floor" do
-    let(:gemspec_floor) { File.read(File.expand_path("../../glyptodont.gemspec", __dir__))[/">= ([\d.]+)"/, 1] }
-    let(:rubocop_floor) { File.read(File.expand_path("../../.rubocop.yml", __dir__))[/TargetRubyVersion: ([\d.]+)/, 1] }
-    let(:readme_floor) { File.read(File.expand_path("../../README.md", __dir__))[/^- Ruby ([\d.]+) or later,/, 1] }
+    let(:floor_patterns) do
+      {
+        "glyptodont.gemspec" => /">= ([\d.]+)"/,
+        ".rubocop.yml" => /TargetRubyVersion: ([\d.]+)/,
+        "README.md" => /^- Ruby ([\d.]+) or later,/,
+        "docs/index.html" => /"softwareRequirements": "Ruby ([\d.]+) or later"/
+      }
+    end
+    let(:floors) do
+      floor_patterns.map { |file, pattern| File.read(File.expand_path("../../#{file}", __dir__))[pattern, 1] }
+    end
 
-    it "is the same in the gemspec, RuboCop and the README" do
-      expect([rubocop_floor, readme_floor]).to all(eq(gemspec_floor))
+    it "is the same in the gemspec, RuboCop, the README and the website" do
+      expect(floors.uniq).to match([/\A\d+\.\d+\z/])
     end
   end
 end

@@ -196,6 +196,8 @@ RSpec.describe RubyVersions do
                  %(spec.required_ruby_version = Gem::Requirement.new(">= #{floor}")\n))
       File.write(File.join(root, ".rubocop.yml"), "AllCops:\n  NewCops: enable\n  TargetRubyVersion: #{floor}\n")
       File.write(File.join(root, "README.md"), "- Ruby #{floor} or later, Git, and CMake\n- Docker\n")
+      FileUtils.mkdir_p(File.join(root, "docs"))
+      File.write(File.join(root, "docs", "index.html"), %("softwareRequirements": "Ruby #{floor} or later",\n))
     end
 
     after { FileUtils.remove_entry(root) }
@@ -205,10 +207,12 @@ RSpec.describe RubyVersions do
         expect(described_class.raise_floor(root, source: -> { branches_yaml })).to eq("3.3")
       end
 
-      it "moves the floor in the gemspec, RuboCop and the README" do
+      it "moves the floor in the gemspec, RuboCop, the README and the website" do
         described_class.raise_floor(root, source: -> { branches_yaml })
 
-        expect(%w[glyptodont.gemspec .rubocop.yml README.md].map { |file| File.read(File.join(root, file)) })
+        files = %w[glyptodont.gemspec .rubocop.yml README.md docs/index.html]
+
+        expect(files.map { |file| File.read(File.join(root, file)) })
           .to all(satisfy { |text| text.include?("3.3") && !text.include?("3.2") })
       end
     end

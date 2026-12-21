@@ -36,7 +36,8 @@ module RubyVersions
   FLOOR_LINES = {
     "glyptodont.gemspec" => [/(required_ruby_version = Gem::Requirement\.new\(">= )[\d.]+("\))/, '\1{version}\2'],
     ".rubocop.yml" => [/^(  TargetRubyVersion: )[\d.]+$/, '\1{version}'],
-    "README.md" => [/^(- Ruby )[\d.]+( or later,)/, '\1{version}\2']
+    "README.md" => [/^(- Ruby )[\d.]+( or later,)/, '\1{version}\2'],
+    "docs/index.html" => [/("softwareRequirements": "Ruby )[\d.]+( or later")/, '\1{version}\2']
   }.freeze
   CURRENT_FLOOR = /required_ruby_version = Gem::Requirement\.new\(">= ([\d.]+)"\)/
 
