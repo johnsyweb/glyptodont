@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "fileutils"
+require "tmpdir"
 require_relative "../../ci/ruby_versions"
 
 RSpec.describe RubyVersions do
@@ -124,6 +126,43 @@ RSpec.describe RubyVersions do
       it "fails with the response code" do
         expect { described_class.fetch }.to raise_error(described_class::SourceUnavailable, /503/)
       end
+    end
+  end
+
+  describe ".update" do
+    let(:root) { Dir.mktmpdir }
+
+    before do
+      FileUtils.mkdir_p(File.join(root, "ci"))
+      File.write(File.join(root, "mise.toml"), %([tools]\nruby = "3.4"\ncmake = "latest"\n))
+      File.write(File.join(root, "Dockerfile"), "ARG RUBY_VERSION=3.4\n\nFROM ruby:${RUBY_VERSION}-slim\n")
+    end
+
+    after { FileUtils.remove_entry(root) }
+
+    it "writes the data file" do
+      described_class.update(root, source: -> { branches_yaml })
+
+      expect(File.read(File.join(root, "ci", "ruby_versions.json"))).to eq(versions.to_json_document)
+    end
+
+    it "moves the default in mise.toml and leaves the other tools alone" do
+      described_class.update(root, source: -> { branches_yaml })
+
+      expect(File.read(File.join(root, "mise.toml"))).to eq(%([tools]\nruby = "4.0"\ncmake = "latest"\n))
+    end
+
+    it "moves the default in the Dockerfile" do
+      described_class.update(root, source: -> { branches_yaml })
+
+      expect(File.read(File.join(root, "Dockerfile"))).to start_with("ARG RUBY_VERSION=4.0\n")
+    end
+
+    it "fails when a file no longer has the line to rewrite" do
+      File.write(File.join(root, "Dockerfile"), "FROM ruby:4.0-slim\n")
+
+      expect { described_class.update(root, source: -> { branches_yaml }) }
+        .to raise_error(described_class::DefaultNotFound, /Dockerfile/)
     end
   end
 end

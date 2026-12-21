@@ -3,4 +3,4 @@
 
 require_relative "ruby_versions"
 
-File.write(File.join(__dir__, "ruby_versions.json"), RubyVersions.generate.to_json_document)
+RubyVersions.update(File.expand_path("..", __dir__))

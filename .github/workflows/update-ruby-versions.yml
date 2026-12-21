@@ -1,0 +1,64 @@
+# Keeps the supported, default and preview Ruby versions current, from ruby-lang's branch maintenance data.
+# It opens a pull request when something changes, and enables auto-merge so that GitHub merges it once the
+# required checks pass. It authenticates as the Release Please GitHub App (see the README) so that the commits
+# are signed and the pull request triggers CI, which GITHUB_TOKEN cannot do.
+
+name: Update Ruby versions
+
+on:
+  schedule:
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.RELEASE_PLEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_PLEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Set up Mise
+        uses: jdx/mise-action@v5.6.2
+        with:
+          cache: true
+
+      - name: Update the Ruby versions
+        run: mise exec -- ruby ci/update-ruby-versions
+
+      - name: Open or update the pull request
+        id: pull-request
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          sign-commits: true
+          branch: ci/update-ruby-versions
+          delete-branch: true
+          commit-message: "ci: update the supported Ruby versions"
+          title: "ci: update the supported Ruby versions"
+          body: |
+            Updates `ci/ruby_versions.json`, and the default Ruby in `mise.toml` and the `Dockerfile`, from
+            [ruby-lang's branch data](https://github.com/ruby/www.ruby-lang.org/blob/master/_data/branches.yml).
+
+      - name: Enable auto-merge
+        if: ${{ steps.pull-request.outputs.pull-request-operation == 'created' }}
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PR_URL: ${{ steps.pull-request.outputs.pull-request-url }}
+        run: gh pr merge --auto --merge "$PR_URL"

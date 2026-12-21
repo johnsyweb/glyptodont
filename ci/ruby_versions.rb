@@ -20,6 +20,7 @@ module RubyVersions
   class UnknownStatus < Error; end
   class NoSupportedVersions < Error; end
   class SourceUnavailable < Error; end
+  class DefaultNotFound < Error; end
 
   Versions = Data.define(:supported, :default, :preview) do
     def to_json_document
@@ -27,7 +28,26 @@ module RubyVersions
     end
   end
 
+  DEFAULT_LINES = {
+    "mise.toml" => [/^ruby = ".*"$/, ->(versions) { %(ruby = "#{versions.default}") }],
+    "Dockerfile" => [/^ARG RUBY_VERSION=.*$/, ->(versions) { "ARG RUBY_VERSION=#{versions.default}" }]
+  }.freeze
+
   module_function
+
+  def update(root, source: method(:fetch))
+    versions = generate(source:)
+    File.write(File.join(root, "ci", "ruby_versions.json"), versions.to_json_document)
+    DEFAULT_LINES.each { |file, (pattern, line)| rewrite_default(File.join(root, file), pattern, line.call(versions)) }
+    versions
+  end
+
+  def rewrite_default(path, pattern, line)
+    text = File.read(path)
+    raise DefaultNotFound, "#{path} has no line matching #{pattern.inspect}" unless text.match?(pattern)
+
+    File.write(path, text.sub(pattern) { line })
+  end
 
   def generate(source: method(:fetch))
     versions_from(YAML.safe_load(source.call, permitted_classes: [Date]))

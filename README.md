@@ -47,6 +47,21 @@ preview Ruby too, where a failure is allowed so that it warns you without
 blocking a merge. The same checks run every Monday, so that a newly broken Ruby,
 gem or base image is noticed without a push.
 
+### Ruby versions
+
+The [glossary](GLOSSARY.md) defines supported, default, preview and floor Rubies.
+Every Monday the **Update Ruby versions** workflow reads
+[ruby-lang's branch data](https://github.com/ruby/www.ruby-lang.org/blob/master/_data/branches.yml)
+and, when something has changed, opens a pull request that updates
+`ci/ruby_versions.json` (which feeds the CI matrix) and the default Ruby in
+`mise.toml` and the `Dockerfile`. GitHub merges it once the required checks pass.
+Run it by hand with `mise exec -- ruby ci/update-ruby-versions`, or run the
+workflow from the Actions tab.
+
+The workflow authenticates as the same GitHub App as Release Please (see below),
+which needs read and write access to contents and pull requests. That keeps the
+commits signed and lets the pull request trigger CI.
+
 ### Releasing
 
 This project uses [Conventional Commits](https://www.conventionalcommits.org/), and
