@@ -21,6 +21,7 @@ module RubyVersions
   class NoSupportedVersions < Error; end
   class SourceUnavailable < Error; end
   class LineNotFound < Error; end
+  class NotInstallable < Error; end
 
   Versions = Data.define(:supported, :default, :preview) do
     def to_json_document
@@ -40,6 +41,12 @@ module RubyVersions
   CURRENT_FLOOR = /required_ruby_version = Gem::Requirement\.new\(">= ([\d.]+)"\)/
 
   module_function
+
+  def installable(series, available)
+    pattern = /\A#{Regexp.escape(series)}\.\d+(-(preview|rc)\d+)?\z/
+    available.grep(pattern).max_by { |name| Gem::Version.new(name) } ||
+      raise(NotInstallable, "No installable build of Ruby #{series} is available")
+  end
 
   def update(root, source: method(:fetch))
     versions = generate(source:)

@@ -108,6 +108,17 @@ jobs:
         uses: jdx/mise-action@v5.6.2
         with:
           cache: true
+          install: ${{ !matrix.experimental }}
+
+      # mise cannot install a series that has only pre-releases, such as 4.1, by its series number. Both lookups
+      # avoid the job-level MISE_RUBY_VERSION and the mise shim for ruby, which would try to install the series first.
+      - name: Resolve the newest build of the preview Ruby
+        if: ${{ matrix.experimental }}
+        run: |
+          resolved=$(env --unset=MISE_RUBY_VERSION mise ls-remote ruby | /usr/bin/ruby ci/resolve-ruby-version "${{ matrix.ruby }}")
+          echo "Resolved ${{ matrix.ruby }} to ${resolved}"
+          echo "MISE_RUBY_VERSION=${resolved}" >> "$GITHUB_ENV"
+          mise install "ruby@${resolved}"
 
       - name: Cache Bundler
         uses: actions/cache@v6
