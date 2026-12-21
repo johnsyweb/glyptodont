@@ -1,6 +1,12 @@
 name: Ruby
 
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Weekly, so that a newly broken interpreter, gem or base image is noticed without a push.
+    - cron: "0 2 * * 1"
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
