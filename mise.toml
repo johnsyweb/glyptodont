@@ -1,0 +1,39 @@
+[tools]
+ruby = "4.0"
+cmake = "latest"
+
+[tasks.bootstrap]
+description = "Install the gem dependencies"
+run = [
+  "bundle config set path vendor/bundle",
+  "bundle check || bundle install --jobs 4 --retry 3",
+]
+
+[tasks.hooks]
+description = "Use the project's Git hooks (Conventional Commits and the pre-commit checks)"
+run = "git config core.hooksPath .githooks"
+
+[tasks.setup]
+description = "Set up the project after a fresh clone"
+depends = ["bootstrap", "hooks"]
+
+[tasks.update]
+description = "Update the project after pulling changes"
+depends = ["bootstrap"]
+
+[tasks.lint]
+description = "Lint the code with RuboCop"
+run = "bundle exec rubocop"
+
+[tasks.test]
+description = "Run the tests (pass a path after -- to run one file)"
+run = "bundle exec rspec"
+
+[tasks.cibuild]
+description = "Run the linting and the tests, as CI does"
+depends = ["lint", "test"]
+
+[tasks.console]
+description = "Open an interactive console with the gem loaded"
+depends = ["bootstrap"]
+run = "bin/console"

@@ -21,11 +21,13 @@ to open PRs for Bundler, Docker and GitHub Actions (weekly). A workflow enables
 auto-merge on those PRs so GitHub merges them when required status checks pass.
 
 After checking out the project, install [Mise](https://mise.jdx.dev/) (the only
-external prerequisite). Then run `script/setup`: it installs everything in
-`.tool-versions` (Ruby and CMake), the gem dependencies, and Git hooks that
-enforce [Conventional Commits](https://www.conventionalcommits.org/) and run
-`script/test` (RuboCop + RSpec) before each commit. Run `script/test` manually
-when needed; you can also run `script/console` for an interactive prompt.
+external prerequisite). Then run `mise run setup`: it installs everything in
+`mise.toml` (Ruby and CMake), the gem dependencies, and Git hooks that enforce
+[Conventional Commits](https://www.conventionalcommits.org/) and run
+`mise run cibuild` (RuboCop and RSpec) before each commit. Run `mise run lint`,
+`mise run test` or `mise run cibuild` manually when needed (pass a path after
+`--` to run a single spec file), and `mise run console` for an interactive
+prompt. `mise tasks` lists them all.
 
 To install this gem onto your local machine, run `bundle exec rake install`.
 
@@ -185,13 +187,14 @@ be skipped entirely, while source files continue to be checked.
 
 To run Glyptodont, either:
 
-- Ruby 3.2 or later and Git, to use the gem; or
+- Ruby 3.2 or later, Git, and CMake, `pkg-config`, make and a C compiler (to
+  build the gem's native dependency), to use the gem; or
 - [Docker](https://docs.docker.com/get-docker/), to use the image.
 
 To develop it:
 
-- [Mise](https://mise.jdx.dev/) — install once; `script/setup` uses it to install
-  Ruby and CMake from `.tool-versions`.
+- [Mise](https://mise.jdx.dev/) — install once; `mise run setup` uses it to install
+  Ruby and CMake from `mise.toml`.
 - Docker — optional, only to build and try the image.
 
 ## Contributing
