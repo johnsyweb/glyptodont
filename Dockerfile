@@ -2,12 +2,13 @@ ARG RUBY_VERSION=4.0
 
 FROM ruby:${RUBY_VERSION}-slim AS builder
 RUN apt-get update \
-  && apt-get install --yes --no-install-recommends build-essential git libgit2-dev pkg-config \
+  && apt-get install --yes --no-install-recommends build-essential libgit2-dev pkg-config \
   && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
-COPY . .
-RUN git config --global --add safe.directory /src \
-  && gem build glyptodont.gemspec \
+COPY glyptodont.gemspec CHANGELOG.md GLOSSARY.md LICENSE.txt README.md ./
+COPY exe exe
+COPY lib lib
+RUN gem build glyptodont.gemspec \
   && gem install --no-document rugged -- --use-system-libraries \
   && gem install --no-document glyptodont-*.gem \
   && rm -rf /usr/local/bundle/cache /usr/local/bundle/gems/rugged-*/vendor /usr/local/bundle/gems/rugged-*/ext
