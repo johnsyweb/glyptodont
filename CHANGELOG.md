@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0](https://github.com/johnsyweb/glyptodont/compare/v1.2.2...v2.0.0) (2026-12-21)
+
+
+### ⚠ BREAKING CHANGES
+
+* Ruby versions older than 3.3 are no longer supported. The gemspec change that made this so ([#57](https://github.com/johnsyweb/glyptodont/issues/57)) was merged before Release Please could see it, so this commit carries the major release.
+
+### Features
+
+* state the Ruby 3.3 requirement on the website ([aa71140](https://github.com/johnsyweb/glyptodont/commit/aa71140f0ffe3c10b7fc602ebd6a6d97350bbbe4))
+
 ## [1.2.2](https://github.com/johnsyweb/glyptodont/compare/v1.2.1...v1.2.2) (2026-12-21)
 
 
