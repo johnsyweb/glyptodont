@@ -42,10 +42,8 @@ CI builds the image and scans this repository with it on every push.
 
 ### Releasing
 
-This project uses [Conventional Commits](https://www.conventionalcommits.org/).
-Releases can be created in two ways.
-
-**Release bot (recommended)**  
+This project uses [Conventional Commits](https://www.conventionalcommits.org/), and
+releases are created by a bot.
 [Release Please](https://github.com/googleapis/release-please-action) runs on pushes to
 `main`/`master`. It opens a **Release PR** that updates `lib/glyptodont/version.rb` and
 `CHANGELOG.md` from conventional commits. Merge that PR to create the Git tag and
@@ -68,17 +66,6 @@ access to contents, pull requests and issues, and must be installed on this repo
 instead of the default `GITHUB_TOKEN` because releases created with `GITHUB_TOKEN` do not trigger the
 publishing workflows, and instead of a personal access token because GitHub signs the commits that an
 app makes, which this repository requires on `main`.
-
-**Manual release**  
-With [git-cliff](https://git-cliff.org/) installed (e.g. `mise install`):
-
-1. Bump the version in `lib/glyptodont/version.rb` (e.g. `0.4.0`).
-2. Commit the version bump.
-3. Run `bundle exec rake release` to create the tag, push it, and publish the gem.
-4. Run `rake changelog` (or `mise exec -- rake changelog`), then commit and push the updated `CHANGELOG.md`.
-
-Pushing a tag does not publish the Docker image. Only publishing a GitHub Release does, for example
-with `gh release create v0.4.0`, which also triggers the **Publish gem** workflow.
 
 ## Getting started [![Gem version](https://img.shields.io/gem/v/glyptodont.svg?style=flat-square)](https://github.com/johnsyweb/glyptodont) [![Gem downloads](https://img.shields.io/gem/dt/glyptodont.svg?style=flat-square)](https://rubygems.org/gems/glyptodont)
 
@@ -210,8 +197,10 @@ To develop it:
 ## Contributing
 
 Bug reports and pull requests are welcome on GitHub at
-<https://github.com/johnsyweb/glyptodont>. This project is intended to be a
-safe, welcoming space for collaboration, and contributors are expected to adhere
+<https://github.com/johnsyweb/glyptodont>. The [glossary](GLOSSARY.md) defines
+the terms used for Ruby versions (supported, default, preview and floor). This
+project is intended to be a safe, welcoming space for collaboration, and
+contributors are expected to adhere
 to the [code of
 conduct](https://github.com/johnsyweb/glyptodont/blob/master/CODE_OF_CONDUCT.md).
 
