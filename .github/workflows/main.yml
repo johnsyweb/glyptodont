@@ -111,3 +111,30 @@ jobs:
 
       - name: Run the CI build
         run: mise run cibuild
+
+  # Stable check names for the branch ruleset: the matrix job names change whenever
+  # ci/ruby_versions.json does, so the ruleset requires these two instead.
+  ci:
+    needs: [glyptodont, commit-messages, docker, build]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every job to pass
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for result in $RESULTS; do
+            test "$result" = "success" || exit 1
+          done
+
+  # The shared Renovate configuration expects every repository to publish this check. The aube-lock workflow
+  # publishes it for Node projects; this project has no lock file for it, so CI publishes it for every branch.
+  renovate-verify:
+    needs: ci
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require ci to pass
+        env:
+          CI_RESULT: ${{ needs.ci.result }}
+        run: test "$CI_RESULT" = "success"
