@@ -127,38 +127,27 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "3.4"
-
-      - name: Install Glyptodont
-        run: gem install glyptodont
-
-      - name: Check TODOs
-        run: glyptodont --threshold 5 --max-age 7
-```
-
-To use the Docker image instead, replace the three steps after the checkout with:
-
-```yaml
       - name: Check TODOs
         run: docker run --rm --volume "$PWD:/src" johnsyweb/glyptodont:latest --directory /src --threshold 5 --max-age 7
 ```
 
-#### Buildkite
-
-Buildkite clones the full history by default. Your agents need Ruby and CMake to
-install the gem:
+Prefer to use the gem? Replace the last step with these two. They need Ruby, CMake
+and `pkg-config` (GitHub's Ubuntu runners already have the latter two):
 
 ```yaml
-steps:
-  - label: ":scroll: Glyptodont - Getting TODOs Done!"
-    command: |
-      gem install glyptodont
-      glyptodont --threshold 5 --max-age 7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ruby
+
+      - name: Check TODOs
+        run: |
+          gem install glyptodont
+          glyptodont --threshold 5 --max-age 7
 ```
 
-Or use the Docker image with the
+#### Buildkite
+
+Buildkite clones the full history by default. Use the Docker image with the
 [Docker plugin](https://github.com/buildkite-plugins/docker-buildkite-plugin), so
 that your agents need only Docker:
 
@@ -166,13 +155,23 @@ that your agents need only Docker:
 steps:
   - label: ":scroll: Glyptodont - Getting TODOs Done!"
     plugins:
-      - docker#v5.15.0:
+      - docker#v5:
           image: "johnsyweb/glyptodont:latest"
           command: ["--directory", "/src", "--threshold", "5", "--max-age", "7"]
           mount-checkout: false
           volumes:
             - ".:/src"
           workdir: /tmp
+```
+
+Prefer to use the gem? Your agents need Ruby, CMake and `pkg-config`:
+
+```yaml
+steps:
+  - label: ":scroll: Glyptodont - Getting TODOs Done!"
+    command: |
+      gem install glyptodont
+      glyptodont --threshold 5 --max-age 7
 ```
 
 For all of the command-line options and configuration (`.glyptodont.yaml`), see the

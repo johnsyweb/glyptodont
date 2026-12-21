@@ -40,7 +40,7 @@
           "name": "johnsy.com"
         },
         "inLanguage": "en-AU",
-        "softwareVersion": "0.3.0",
+        "softwareVersion": "1.2.1",
         "downloadUrl": "https://rubygems.org/gems/glyptodont",
         "codeRepository": "https://github.com/johnsyweb/glyptodont"
       }
@@ -201,7 +201,7 @@ documentation_files:
         <p>Glyptodont works out how old a TODO is from the Git history, so check out the full history. In a shallow clone every TODO appears to have been written by the latest commit, and nothing ever looks stale.</p>
 
         <h3 id="github-actions">GitHub Actions</h3>
-        <p>Add a job that installs Ruby, installs the gem, and runs Glyptodont. Example:</p>
+        <p>Add a job that checks out the full history and runs the Docker image. Example:</p>
         <pre><code>jobs:
   glyptodont:
     runs-on: ubuntu-latest
@@ -210,59 +210,42 @@ documentation_files:
         with:
           fetch-depth: 0
 
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
+      - name: Check TODOs
+        run: docker run --rm --volume "$PWD:/src" johnsyweb/glyptodont:latest --directory /src --threshold 5 --max-age 7</code></pre>
+        <p>Prefer to use the gem? Replace the last step with these two. They need Ruby, CMake and <code>pkg-config</code> (GitHub’s Ubuntu runners already have the latter two):</p>
+        <pre><code>      - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.2"
-          bundler-cache: true
-
-      - name: Install Glyptodont
-        run: gem install glyptodont
+          ruby-version: ruby
 
       - name: Check TODOs
-        run: glyptodont</code></pre>
-        <p>To use a strict policy (e.g. only 5 TODOs, max 7 days old), pass options:</p>
-        <pre><code>      - name: Check TODOs
-        run: glyptodont --threshold 5 --max-age 7</code></pre>
-        <p>If your project already uses Bundler, you can add the gem and run it via Bundler instead:</p>
-        <pre><code>      - name: Check TODOs
         run: |
-          bundle config set --local path vendor/bundle
-          bundle install
-          bundle exec glyptodont</code></pre>
+          gem install glyptodont
+          glyptodont --threshold 5 --max-age 7</code></pre>
 
         <h3 id="buildkite">Buildkite</h3>
-        <p>Add a command step that runs Glyptodont. Your agent must have Ruby (and CMake if the gem is built from source). Example:</p>
+        <p>Buildkite clones the full history by default. Use the Docker image with the <a href="https://github.com/buildkite-plugins/docker-buildkite-plugin">Docker plugin</a>, so that your agents need only Docker:</p>
         <pre><code>steps:
-  - label: "Check TODOs"
-    command: |
-      gem install glyptodont
-      glyptodont</code></pre>
-        <p>With a strict policy:</p>
-        <pre><code>  - label: "Check TODOs"
+  - label: ":scroll: Glyptodont - Getting TODOs Done!"
+    plugins:
+      - docker#v5:
+          image: "johnsyweb/glyptodont:latest"
+          command: ["--directory", "/src", "--threshold", "5", "--max-age", "7"]
+          mount-checkout: false
+          volumes:
+            - ".:/src"
+          workdir: /tmp</code></pre>
+        <p>Prefer to use the gem? Your agents need Ruby, CMake and <code>pkg-config</code>:</p>
+        <pre><code>steps:
+  - label: ":scroll: Glyptodont - Getting TODOs Done!"
     command: |
       gem install glyptodont
       glyptodont --threshold 5 --max-age 7</code></pre>
-        <p>If your pipeline already uses Bundler (e.g. <code>bundle install</code> in an earlier step), add <code>gem "glyptodont"</code> to the Gemfile and run:</p>
-        <pre><code>  - label: "Check TODOs"
-    command: bundle exec glyptodont</code></pre>
-        <p>If your agents don’t have Ruby, <a href="#docker">use the Docker image</a> instead.</p>
 
         <h3 id="docker">Docker</h3>
         <p>The <a href="https://hub.docker.com/r/johnsyweb/glyptodont">johnsyweb/glyptodont</a> image contains Glyptodont and its dependencies, so your CI agents don’t need Ruby. A new image is published for each release, tagged with the version (e.g. <code>1.2.0</code>, <code>1.2</code> and <code>1</code>) and <code>latest</code>.</p>
         <pre><code>docker pull johnsyweb/glyptodont:latest</code></pre>
         <p>Mount your repository at <code>/src</code> and pass any <a href="#command-line-options">command-line options</a>:</p>
         <pre><code>docker run --rm -v "$(pwd):/src" johnsyweb/glyptodont:latest --directory /src</code></pre>
-        <p>To run it as a Buildkite step with the <a href="https://github.com/buildkite-plugins/docker-buildkite-plugin">Docker plugin</a>:</p>
-        <pre><code>  - label: ":scroll: Glyptodont - Getting TODOs Done!"
-    plugins:
-      - docker#v5.15.0:
-          image: "johnsyweb/glyptodont:latest"
-          command: ["-d", "/src"]
-          mount-checkout: false
-          volumes:
-            - ".:/src"
-          workdir: /tmp</code></pre>
 
         <h2 id="where">Where?</h2>
         <ul>
