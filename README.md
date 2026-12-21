@@ -42,6 +42,10 @@ docker run --rm --volume "$PWD:/src" glyptodont --directory /src
 
 CI builds the image and scans this repository with it on every push.
 
+CI also tests every supported Ruby listed in `ci/ruby_versions.json`, and the
+preview Ruby too, where a failure is allowed so that it warns you without
+blocking a merge.
+
 ### Releasing
 
 This project uses [Conventional Commits](https://www.conventionalcommits.org/), and

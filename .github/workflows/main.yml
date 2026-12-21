@@ -69,23 +69,31 @@ jobs:
   versions:
     runs-on: ubuntu-latest
     outputs:
-      ruby-versions: ${{ steps.matrix.outputs.ruby-versions }}
+      matrix: ${{ steps.matrix.outputs.matrix }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Read the supported Ruby versions
+      - name: Build the matrix of supported and preview Ruby versions
         id: matrix
-        run: echo "ruby-versions=$(jq --compact-output .supported ci/ruby_versions.json)" >> "$GITHUB_OUTPUT"
+        run: |
+          matrix=$(jq --compact-output '{
+            include: (
+              [.supported[] | {ruby: ., experimental: false}]
+              + [.preview // empty | {ruby: ., experimental: true}]
+            )
+          }' ci/ruby_versions.json)
+          echo "matrix=${matrix}" >> "$GITHUB_OUTPUT"
 
   build:
     needs: [commit-messages, versions]
+    # A preview Ruby is allowed to fail, and a failure does not fail the ci job.
+    continue-on-error: ${{ matrix.experimental }}
     env:
       MISE_RUBY_VERSION: ${{ matrix.ruby }}
     strategy:
       fail-fast: false
-      matrix:
-        ruby: ${{ fromJson(needs.versions.outputs.ruby-versions) }}
+      matrix: ${{ fromJson(needs.versions.outputs.matrix) }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
