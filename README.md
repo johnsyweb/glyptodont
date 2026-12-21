@@ -16,9 +16,13 @@ _done_, this tool is for ***you***!
 This was written after I was bitten by a TODO not being _done_ at work. I expect
 to build it into our CI pipeline and see what it catches.
 
-[Dependabot](https://docs.github.com/en/code-security/dependabot) is configured
-to open PRs for Bundler, Docker and GitHub Actions (weekly). A workflow enables
-auto-merge on those PRs so GitHub merges them when required status checks pass.
+[Renovate](https://docs.renovatebot.com/) keeps dependencies up to date, using the
+shared configuration in
+[johnsyweb/renovate-config](https://github.com/johnsyweb/renovate-config). GitHub
+merges its pull requests once the required `ci` check passes. Renovate leaves
+Ruby itself alone: the [Ruby versions](#ruby-versions) workflow keeps the
+supported and default Ruby current, and proposes raising the floor when a Ruby
+reaches end of life.
 
 After checking out the project, install [Mise](https://mise.jdx.dev/) (the only
 external prerequisite). Then run `mise run setup`: it installs everything in
