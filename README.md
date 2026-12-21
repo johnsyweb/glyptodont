@@ -217,7 +217,7 @@ be skipped entirely, while source files continue to be checked.
 
 To run Glyptodont, either:
 
-- Ruby 3.2 or later, Git, and CMake, `pkg-config`, make and a C compiler (to
+- Ruby 3.3 or later, Git, and CMake, `pkg-config`, make and a C compiler (to
   build the gem's native dependency), to use the gem; or
 - [Docker](https://docs.docker.com/get-docker/), to use the image.
 

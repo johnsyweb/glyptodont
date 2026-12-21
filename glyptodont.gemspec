@@ -15,7 +15,7 @@ Gem::Specification.new do |spec|
   spec.description   = "Use this gem if you want to avoid deploying code to production without doing all of your to-dos"
   spec.homepage      = DOCS_URL
   spec.license       = "MIT"
-  spec.required_ruby_version = Gem::Requirement.new(">= 3.2")
+  spec.required_ruby_version = Gem::Requirement.new(">= 3.3")
 
   spec.metadata["homepage_uri"] = spec.homepage
   spec.metadata["source_code_uri"] = GITHUB_URL
