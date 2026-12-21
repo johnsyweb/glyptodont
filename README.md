@@ -22,7 +22,7 @@ auto-merge on those PRs so GitHub merges them when required status checks pass.
 
 After checking out the project, install [Mise](https://mise.jdx.dev/) (the only
 external prerequisite). Then run `script/setup`: it installs everything in
-`.tool-versions` (Ruby and CMake), the gem dependencies, and Git hooks that
+`mise.toml` (Ruby and CMake), the gem dependencies, and Git hooks that
 enforce [Conventional Commits](https://www.conventionalcommits.org/) and run
 `script/test` (RuboCop + RSpec) before each commit. Run `script/test` manually
 when needed; you can also run `script/console` for an interactive prompt.
@@ -185,13 +185,14 @@ be skipped entirely, while source files continue to be checked.
 
 To run Glyptodont, either:
 
-- Ruby 3.2 or later and Git, to use the gem; or
+- Ruby 3.2 or later, Git, and CMake, `pkg-config`, make and a C compiler (to
+  build the gem's native dependency), to use the gem; or
 - [Docker](https://docs.docker.com/get-docker/), to use the image.
 
 To develop it:
 
 - [Mise](https://mise.jdx.dev/) — install once; `script/setup` uses it to install
-  Ruby and CMake from `.tool-versions`.
+  Ruby and CMake from `mise.toml`.
 - Docker — optional, only to build and try the image.
 
 ## Contributing

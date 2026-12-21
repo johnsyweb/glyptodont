@@ -10,7 +10,7 @@ cd "$(dirname "$0")/.."
 [ -z "$DEBUG" ] || set -x
 
 run() {
-  if [ -f ".tool-versions" ] && command -v mise >/dev/null 2>&1; then
+  if [ -f "mise.toml" ] && command -v mise >/dev/null 2>&1; then
     mise exec -- "$@"
   else
     "$@"

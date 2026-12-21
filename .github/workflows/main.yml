@@ -68,6 +68,8 @@ jobs:
 
   build:
     needs: commit-messages
+    env:
+      MISE_RUBY_VERSION: ${{ matrix.ruby }}
     strategy:
       fail-fast: false
       matrix:
@@ -80,9 +82,6 @@ jobs:
       - name: Set up Mise
         uses: jdx/mise-action@v5.6.2
         with:
-          tool_versions: |
-            ruby ${{ matrix.ruby }}
-            cmake
           cache: true
 
       - name: Cache Bundler
