@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.2](https://github.com/johnsyweb/glyptodont/compare/v1.2.1...v1.2.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* **ci:** include the version update in the Ruby floor pull request ([f1a0803](https://github.com/johnsyweb/glyptodont/commit/f1a0803032c551ca58f27c47a9b798ee9747ac2c))
+* **ci:** install the newest pre-release of the preview Ruby ([bffda88](https://github.com/johnsyweb/glyptodont/commit/bffda88d6039ff820a14f424a524fcd2deb0bcab))
+
 ## [1.2.1](https://github.com/johnsyweb/glyptodont/compare/v1.2.0...v1.2.1) (2026-12-20)
 
 
