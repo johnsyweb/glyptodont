@@ -129,6 +129,27 @@ RSpec.describe RubyVersions do
     end
   end
 
+  describe ".installable" do
+    let(:available) { %w[4.0.9 4.0.10 4.1.0-preview1 4.1.0-preview2 4.1-dev 4.10.0 jruby-4.1.0] }
+
+    it "picks the newest pre-release of a series that has not been released" do
+      expect(described_class.installable("4.1", available)).to eq("4.1.0-preview2")
+    end
+
+    it "prefers a release to its pre-releases" do
+      expect(described_class.installable("4.1", [*available, "4.1.0"])).to eq("4.1.0")
+    end
+
+    it "orders patch levels numerically and does not mix up series" do
+      expect(described_class.installable("4.0", available)).to eq("4.0.10")
+    end
+
+    it "fails when the series cannot be installed" do
+      expect { described_class.installable("4.2", available) }
+        .to raise_error(described_class::NotInstallable, /4\.2/)
+    end
+  end
+
   describe ".update" do
     let(:root) { Dir.mktmpdir }
 
