@@ -1,0 +1,122 @@
+# Keeps the supported, default and preview Ruby versions current, from ruby-lang's branch maintenance data.
+# It opens a pull request when something changes, and enables auto-merge so that GitHub merges it once the
+# required checks pass. It authenticates as the Release Please GitHub App (see the README) so that the commits
+# are signed and the pull request triggers CI, which GITHUB_TOKEN cannot do.
+#
+# A second job opens a separate pull request that raises the floor (the oldest Ruby the gem supports) when the oldest
+# supported Ruby has moved past it. That is a breaking change, so it is never merged automatically.
+
+name: Update Ruby versions
+
+on:
+  schedule:
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.RELEASE_PLEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_PLEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Set up Mise
+        uses: jdx/mise-action@v5.6.2
+        with:
+          cache: true
+
+      - name: Update the Ruby versions
+        run: mise exec -- ruby ci/update-ruby-versions
+
+      - name: Open or update the pull request
+        id: pull-request
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          sign-commits: true
+          branch: ci/update-ruby-versions
+          delete-branch: true
+          commit-message: "ci: update the supported Ruby versions"
+          title: "ci: update the supported Ruby versions"
+          body: |
+            Updates `ci/ruby_versions.json`, and the default Ruby in `mise.toml` and the `Dockerfile`, from
+            [ruby-lang's branch data](https://github.com/ruby/www.ruby-lang.org/blob/master/_data/branches.yml).
+
+      - name: Enable auto-merge
+        if: ${{ steps.pull-request.outputs.pull-request-operation == 'created' }}
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PR_URL: ${{ steps.pull-request.outputs.pull-request-url }}
+        run: gh pr merge --auto --merge "$PR_URL"
+
+  floor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.RELEASE_PLEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_PLEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: write
+
+      - name: Set up Mise
+        uses: jdx/mise-action@v5.6.2
+        with:
+          cache: true
+
+      - name: Raise the floor
+        id: floor
+        run: echo "floor=$(mise exec -- ruby ci/raise-ruby-floor)" >> "$GITHUB_OUTPUT"
+
+      - name: Create the label
+        if: ${{ steps.floor.outputs.floor != '' }}
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: gh label create ruby-floor --description "Raises the oldest supported Ruby" --force
+
+      - name: Open or update the pull request
+        if: ${{ steps.floor.outputs.floor != '' }}
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          sign-commits: true
+          branch: ci/raise-ruby-floor
+          delete-branch: true
+          labels: ruby-floor
+          commit-message: |
+            feat!: require Ruby ${{ steps.floor.outputs.floor }} or later
+
+            BREAKING CHANGE: Ruby versions older than ${{ steps.floor.outputs.floor }} are no longer supported,
+            because ruby-lang no longer maintains them.
+          title: "feat!: require Ruby ${{ steps.floor.outputs.floor }} or later"
+          body: |
+            ruby-lang no longer maintains Ruby versions older than ${{ steps.floor.outputs.floor }}. This moves the floor
+            in `glyptodont.gemspec`, `.rubocop.yml` and the README.
+
+            This is a breaking change for anyone on an older Ruby, so it is not merged automatically. Merging it makes
+            Release Please propose a major release.

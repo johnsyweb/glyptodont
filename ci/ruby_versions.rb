@@ -20,6 +20,7 @@ module RubyVersions
   class UnknownStatus < Error; end
   class NoSupportedVersions < Error; end
   class SourceUnavailable < Error; end
+  class LineNotFound < Error; end
 
   Versions = Data.define(:supported, :default, :preview) do
     def to_json_document
@@ -27,7 +28,48 @@ module RubyVersions
     end
   end
 
+  DEFAULT_LINES = {
+    "mise.toml" => [/^ruby = ".*"$/, %(ruby = "{version}")],
+    "Dockerfile" => [/^ARG RUBY_VERSION=.*$/, "ARG RUBY_VERSION={version}"]
+  }.freeze
+  FLOOR_LINES = {
+    "glyptodont.gemspec" => [/(required_ruby_version = Gem::Requirement\.new\(">= )[\d.]+("\))/, '\1{version}\2'],
+    ".rubocop.yml" => [/^(  TargetRubyVersion: )[\d.]+$/, '\1{version}'],
+    "README.md" => [/^(- Ruby )[\d.]+( or later,)/, '\1{version}\2']
+  }.freeze
+  CURRENT_FLOOR = /required_ruby_version = Gem::Requirement\.new\(">= ([\d.]+)"\)/
+
   module_function
+
+  def update(root, source: method(:fetch))
+    versions = generate(source:)
+    File.write(File.join(root, "ci", "ruby_versions.json"), versions.to_json_document)
+    rewrite_lines(root, DEFAULT_LINES, versions.default)
+    versions
+  end
+
+  def raise_floor(root, source: method(:fetch))
+    floor = generate(source:).supported.first
+    return unless Gem::Version.new(floor) > Gem::Version.new(current_floor(root))
+
+    rewrite_lines(root, FLOOR_LINES, floor)
+    floor
+  end
+
+  def current_floor(root)
+    File.read(File.join(root, "glyptodont.gemspec"))[CURRENT_FLOOR, 1] ||
+      raise(LineNotFound, "glyptodont.gemspec has no required_ruby_version")
+  end
+
+  def rewrite_lines(root, lines, version)
+    lines.each do |file, (pattern, template)|
+      path = File.join(root, file)
+      text = File.read(path)
+      raise LineNotFound, "#{file} has no line matching #{pattern.inspect}" unless text.match?(pattern)
+
+      File.write(path, text.sub(pattern, template.sub("{version}", version)))
+    end
+  end
 
   def generate(source: method(:fetch))
     versions_from(YAML.safe_load(source.call, permitted_classes: [Date]))
