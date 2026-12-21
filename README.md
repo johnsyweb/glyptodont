@@ -19,10 +19,10 @@ to build it into our CI pipeline and see what it catches.
 [Renovate](https://docs.renovatebot.com/) keeps dependencies up to date, using the
 shared configuration in
 [johnsyweb/renovate-config](https://github.com/johnsyweb/renovate-config). GitHub
-merges its pull requests once the required `ci` and `renovate-verify` checks
-pass. Renovate leaves Ruby itself alone: the [Ruby versions](#ruby-versions)
-workflow keeps the supported and default Ruby current, and proposes raising the
-floor when a Ruby reaches end of life.
+merges its pull requests once the required `ci` check passes. Renovate leaves
+Ruby itself alone: the [Ruby versions](#ruby-versions) workflow keeps the
+supported and default Ruby current, and proposes raising the floor when a Ruby
+reaches end of life.
 
 After checking out the project, install [Mise](https://mise.jdx.dev/) (the only
 external prerequisite). Then run `mise run setup`: it installs everything in
