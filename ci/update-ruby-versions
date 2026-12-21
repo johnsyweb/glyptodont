@@ -1,0 +1,6 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative "ruby_versions"
+
+File.write(File.join(__dir__, "ruby_versions.json"), RubyVersions.generate.to_json_document)

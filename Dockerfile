@@ -1,4 +1,6 @@
-FROM ruby:3-slim AS builder
+ARG RUBY_VERSION=4.0
+
+FROM ruby:${RUBY_VERSION}-slim AS builder
 RUN apt-get update \
   && apt-get install --yes --no-install-recommends build-essential git libgit2-dev pkg-config \
   && rm -rf /var/lib/apt/lists/*
@@ -10,7 +12,7 @@ RUN git config --global --add safe.directory /src \
   && gem install --no-document glyptodont-*.gem \
   && rm -rf /usr/local/bundle/cache /usr/local/bundle/gems/rugged-*/vendor /usr/local/bundle/gems/rugged-*/ext
 
-FROM ruby:3-slim
+FROM ruby:${RUBY_VERSION}-slim
 LABEL maintainer="Pete Johns <paj+docker@johnsy.com>"
 LABEL org.opencontainers.image.source="https://github.com/johnsyweb/glyptodont"
 LABEL org.opencontainers.image.description="Use this image if you have ever deployed code to production without doing all of your to-dos"

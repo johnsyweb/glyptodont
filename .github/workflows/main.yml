@@ -1,6 +1,12 @@
 name: Ruby
 
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Weekly, so that a newly broken interpreter, gem or base image is noticed without a push.
+    - cron: "0 2 * * 1"
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -66,14 +72,34 @@ jobs:
       - name: Check TODOs using the image
         run: docker run --rm --volume "$PWD:/src" glyptodont --directory /src
 
+  versions:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build the matrix of supported and preview Ruby versions
+        id: matrix
+        run: |
+          matrix=$(jq --compact-output '{
+            include: (
+              [.supported[] | {ruby: ., experimental: false}]
+              + [.preview // empty | {ruby: ., experimental: true}]
+            )
+          }' ci/ruby_versions.json)
+          echo "matrix=${matrix}" >> "$GITHUB_OUTPUT"
+
   build:
-    needs: commit-messages
+    needs: [commit-messages, versions]
+    # A preview Ruby is allowed to fail, and a failure does not fail the ci job.
+    continue-on-error: ${{ matrix.experimental }}
     env:
       MISE_RUBY_VERSION: ${{ matrix.ruby }}
     strategy:
       fail-fast: false
-      matrix:
-        ruby: ["3.2", "3.3", "3.4", "4.0"]
+      matrix: ${{ fromJson(needs.versions.outputs.matrix) }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -99,3 +125,30 @@ jobs:
 
       - name: Run the CI build
         run: mise run cibuild
+
+  # Stable check names for the branch ruleset: the matrix job names change whenever
+  # ci/ruby_versions.json does, so the ruleset requires these two instead.
+  ci:
+    needs: [glyptodont, commit-messages, docker, build]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every job to pass
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for result in $RESULTS; do
+            test "$result" = "success" || exit 1
+          done
+
+  # The shared Renovate configuration expects every repository to publish this check. The aube-lock workflow
+  # publishes it for Node projects; this project has no lock file for it, so CI publishes it for every branch.
+  renovate-verify:
+    needs: ci
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require ci to pass
+        env:
+          CI_RESULT: ${{ needs.ci.result }}
+        run: test "$CI_RESULT" = "success"

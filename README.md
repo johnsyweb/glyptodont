@@ -42,6 +42,11 @@ docker run --rm --volume "$PWD:/src" glyptodont --directory /src
 
 CI builds the image and scans this repository with it on every push.
 
+CI also tests every supported Ruby listed in `ci/ruby_versions.json`, and the
+preview Ruby too, where a failure is allowed so that it warns you without
+blocking a merge. The same checks run every Monday, so that a newly broken Ruby,
+gem or base image is noticed without a push.
+
 ### Releasing
 
 This project uses [Conventional Commits](https://www.conventionalcommits.org/), and
@@ -98,7 +103,7 @@ docker run --rm -v "$PWD:/src" johnsyweb/glyptodont:latest --directory /src
 ### Docker image
 
 The [`johnsyweb/glyptodont`](https://hub.docker.com/r/johnsyweb/glyptodont) image
-contains Glyptodont, Ruby and Git, for `linux/amd64` and `linux/arm64`. Its
+contains Glyptodont, Ruby (the default Ruby) and Git, for `linux/amd64` and `linux/arm64`. Its
 entrypoint is `glyptodont`, so everything after the image name is passed as
 command-line options.
 
