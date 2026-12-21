@@ -120,7 +120,7 @@ jobs:
           title: "feat!: require Ruby ${{ steps.floor.outputs.floor }} or later"
           body: |
             ruby-lang no longer maintains Ruby versions older than ${{ steps.floor.outputs.floor }}. This moves the floor
-            in `glyptodont.gemspec`, `.rubocop.yml` and the README. It also makes the same update to the supported
+            in `glyptodont.gemspec`, `.rubocop.yml`, the README and `docs/index.html`. It also makes the same update to the supported
             Rubies as the weekly version pull request, so that CI stops testing the Ruby that is dropped.
 
             This is a breaking change for anyone on an older Ruby, so it is not merged automatically. Merging it makes
