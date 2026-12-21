@@ -1,0 +1,21 @@
+# frozen_string_literal: true
+
+require "json"
+
+RSpec.describe "ci/ruby_versions.json" do # rubocop:disable RSpec/DescribeClass
+  subject(:versions) { JSON.parse(File.read(File.expand_path("../../ci/ruby_versions.json", __dir__))) }
+
+  let(:mise_ruby) { File.read(File.expand_path("../../mise.toml", __dir__))[/^ruby = "(.+)"$/, 1] }
+
+  it "has a default that is one of the supported versions" do
+    expect(versions["supported"]).to include(versions["default"])
+  end
+
+  it "has a default that is the newest supported version" do
+    expect(versions["supported"].max_by { |version| Gem::Version.new(version) }).to eq(versions["default"])
+  end
+
+  it "has a default that development uses in mise.toml" do
+    expect(mise_ruby).to eq(versions["default"])
+  end
+end

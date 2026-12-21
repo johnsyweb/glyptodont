@@ -66,14 +66,26 @@ jobs:
       - name: Check TODOs using the image
         run: docker run --rm --volume "$PWD:/src" glyptodont --directory /src
 
+  versions:
+    runs-on: ubuntu-latest
+    outputs:
+      ruby-versions: ${{ steps.matrix.outputs.ruby-versions }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Read the supported Ruby versions
+        id: matrix
+        run: echo "ruby-versions=$(jq --compact-output .supported ci/ruby_versions.json)" >> "$GITHUB_OUTPUT"
+
   build:
-    needs: commit-messages
+    needs: [commit-messages, versions]
     env:
       MISE_RUBY_VERSION: ${{ matrix.ruby }}
     strategy:
       fail-fast: false
       matrix:
-        ruby: ["3.2", "3.3", "3.4", "4.0"]
+        ruby: ${{ fromJson(needs.versions.outputs.ruby-versions) }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
