@@ -162,7 +162,51 @@ RSpec.describe RubyVersions do
       File.write(File.join(root, "Dockerfile"), "FROM ruby:4.0-slim\n")
 
       expect { described_class.update(root, source: -> { branches_yaml }) }
-        .to raise_error(described_class::DefaultNotFound, /Dockerfile/)
+        .to raise_error(described_class::LineNotFound, /Dockerfile/)
+    end
+  end
+
+  describe ".raise_floor" do
+    let(:root) { Dir.mktmpdir }
+    let(:floor) { "3.2" }
+
+    before do
+      File.write(File.join(root, "glyptodont.gemspec"),
+                 %(spec.required_ruby_version = Gem::Requirement.new(">= #{floor}")\n))
+      File.write(File.join(root, ".rubocop.yml"), "AllCops:\n  NewCops: enable\n  TargetRubyVersion: #{floor}\n")
+      File.write(File.join(root, "README.md"), "- Ruby #{floor} or later, Git, and CMake\n- Docker\n")
+    end
+
+    after { FileUtils.remove_entry(root) }
+
+    context "when the oldest supported Ruby is newer than the floor" do
+      it "returns the new floor" do
+        expect(described_class.raise_floor(root, source: -> { branches_yaml })).to eq("3.3")
+      end
+
+      it "moves the floor in the gemspec, RuboCop and the README" do
+        described_class.raise_floor(root, source: -> { branches_yaml })
+
+        expect(%w[glyptodont.gemspec .rubocop.yml README.md].map { |file| File.read(File.join(root, file)) })
+          .to all(satisfy { |text| text.include?("3.3") && !text.include?("3.2") })
+      end
+    end
+
+    context "when the floor is already the oldest supported Ruby" do
+      let(:floor) { "3.3" }
+
+      it "changes nothing" do
+        expect(described_class.raise_floor(root, source: -> { branches_yaml })).to be_nil
+      end
+    end
+
+    context "when the floor is missing from the gemspec" do
+      before { File.write(File.join(root, "glyptodont.gemspec"), "") }
+
+      it "fails" do
+        expect { described_class.raise_floor(root, source: -> { branches_yaml }) }
+          .to raise_error(described_class::LineNotFound, /required_ruby_version/)
+      end
     end
   end
 end

@@ -58,8 +58,15 @@ and, when something has changed, opens a pull request that updates
 Run it by hand with `mise exec -- ruby ci/update-ruby-versions`, or run the
 workflow from the Actions tab.
 
+When the oldest supported Ruby is newer than the floor (the oldest Ruby that the
+gem supports), the same workflow opens a separate pull request, labelled
+`ruby-floor`, that raises `required_ruby_version`, RuboCop's `TargetRubyVersion`
+and the Requirements below. It is a breaking change (`feat!`), so it is never
+merged automatically: merging it makes Release Please propose a major release.
+
 The workflow authenticates as the same GitHub App as Release Please (see below),
-which needs read and write access to contents and pull requests. That keeps the
+which needs read and write access to contents, pull requests and issues (the last
+for the `ruby-floor` label). That keeps the
 commits signed and lets the pull request trigger CI.
 
 ### Releasing
