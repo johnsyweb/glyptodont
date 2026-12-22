@@ -102,6 +102,22 @@ instead of the default `GITHUB_TOKEN` because releases created with `GITHUB_TOKE
 publishing workflows, and instead of a personal access token because GitHub signs the commits that an
 app makes, which this repository requires on `main`.
 
+### Website
+
+The [documentation page](https://www.johnsy.com/glyptodont/) is `docs/index.html`. It shares the
+header, navigation and footer of [johnsy.com](https://www.johnsy.com/), which publishes them under
+`/chrome/v1/` and which this repository fetches each time the page is built, so a deployment picks up
+changes to the main site and nothing is republished because the main site changed. Breadcrumbs and
+everything else on the page stay here.
+
+- `mise run site` fetches the chrome and builds the page into `_site` with Jekyll (`docs/Gemfile`);
+  `mise run site-chrome` fetches it alone, and `mise run check-site` checks the built page.
+- CI builds and checks the page on every push and pull request. It deploys to GitHub Pages from
+  `main`, and a deployment can be started by hand from the Actions tab (**Ruby**, then **Run workflow**)
+  to pick up a change to johnsy.com without a commit. If johnsy.com cannot be reached, or a fragment is
+  empty, the build fails, nothing is deployed and the previous page stays live.
+- The repository's Pages source must be **GitHub Actions** (Settings, then Pages).
+
 ## Getting started [![Gem version](https://img.shields.io/gem/v/glyptodont.svg?style=flat-square)](https://github.com/johnsyweb/glyptodont) [![Gem downloads](https://img.shields.io/gem/dt/glyptodont.svg?style=flat-square)](https://rubygems.org/gems/glyptodont)
 
 Add this line to your application's Gemfile:
