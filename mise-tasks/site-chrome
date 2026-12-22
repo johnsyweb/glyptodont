@@ -1,0 +1,14 @@
+#!/bin/sh
+#MISE description="Fetch the johnsy.com header, navigation and footer that the site page includes"
+# Usage: mise run site-chrome
+# The fragments are published by https://github.com/johnsyweb/johnsyweb.github.io, versioned by path.
+set -eu
+
+base_url="https://www.johnsy.com/chrome/v1"
+target="docs/_includes"
+
+mkdir -p "$target"
+for fragment in header nav footer; do
+  curl --fail --silent --show-error --location "$base_url/$fragment.html" --output "$target/site-$fragment.html"
+  test -s "$target/site-$fragment.html" || { echo "$base_url/$fragment.html is empty" >&2; exit 1; }
+done

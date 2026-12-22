@@ -9,3 +9,6 @@
 /spec/reports/
 /tmp/
 /vendor/
+/_site/
+/docs/_includes/
+/docs/.jekyll-cache/

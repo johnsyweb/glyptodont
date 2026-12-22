@@ -1,3 +1,7 @@
+---
+layout: null
+---
+
 <!doctype html>
 <html lang="en-AU">
   <head>
@@ -120,80 +124,12 @@
           <span aria-hidden="true">/</span>
           <span aria-current="page">Glyptodont</span>
         </nav>
-        <p class="site-title">
-          <a href="https://www.johnsy.com/" rel="home">johnsy.com</a>
-        </p>
-        <p class="header-tagline">
-          Pete Johns (<a href="https://namedrop.io/petejohns"
-            ><em>/piːt ʤɒnz/</em></a
-          >
-          — <a href="https://pronouns.org/he">he/him/his</a>): Human being; just
-          like you.
-        </p>
+        {% include site-header.html %}
       </div>
     </header>
 
     <div id="page">
-      <div id="sidebar">
-        <nav aria-label="Main navigation">
-          <ul class="main-nav">
-            <li>
-              <a
-                href="https://www.johnsy.com/"
-                accesskey="h"
-                title="Home (Access key: Alt+Shift+H on Windows, Control+Option+H on macOS)"
-                ><span class="accesskey-letter">H</span
-                ><span class="accesskey-rest">ome</span></a
-              >
-            </li>
-            <li>
-              <a
-                href="https://www.johnsy.com/about/"
-                accesskey="a"
-                title="About (Access key: Alt+Shift+A on Windows, Control+Option+A on macOS)"
-                ><span class="accesskey-letter">A</span
-                ><span class="accesskey-rest">bout</span></a
-              >
-            </li>
-            <li>
-              <a
-                href="https://www.johnsy.com/blog/"
-                accesskey="b"
-                title="Blog (Access key: Alt+Shift+B on Windows, Control+Option+B on macOS)"
-                ><span class="accesskey-letter">B</span
-                ><span class="accesskey-rest">log</span></a
-              >
-            </li>
-            <li>
-              <a
-                href="https://www.johnsy.com/contact/"
-                accesskey="c"
-                title="Contact (Access key: Alt+Shift+C on Windows, Control+Option+C on macOS)"
-                ><span class="accesskey-letter">C</span
-                ><span class="accesskey-rest">ontact</span></a
-              >
-            </li>
-            <li>
-              <a
-                href="https://www.johnsy.com/parkrun-utilities/"
-                accesskey="p"
-                title="parkrun utilities (Access key: Alt+Shift+p on Windows, Control+Option+p on macOS)"
-                ><span class="accesskey-letter">p</span
-                ><span class="accesskey-rest">arkrun utilities</span></a
-              >
-            </li>
-            <li>
-              <a
-                href="https://www.johnsy.com/search/"
-                accesskey="s"
-                title="Search (Access key: Alt+Shift+S on Windows, Control+Option+S on macOS)"
-                ><span class="accesskey-letter">S</span
-                ><span class="accesskey-rest">earch</span></a
-              >
-            </li>
-          </ul>
-        </nav>
-      </div>
+      <div id="sidebar">{% include site-nav.html %}</div>
 
       <div id="content" role="main">
         <h1>Glyptodont</h1>
@@ -500,26 +436,6 @@ documentation_files:
       </div>
     </div>
 
-    <footer id="footer">
-      <div class="footer-inner">
-        <p>
-          Copyright &copy; 2000–<span id="current-year"></span>
-          <a rel="author" href="https://www.johnsy.com/about/"
-            ><em><abbr title="Peter Alexander Johns">paj</abbr></em></a
-          >
-          All rights (and some wrongs) reserved.
-        </p>
-        <p>
-          Hosted by <a href="https://github.com">GitHub</a>, powered by
-          <a href="https://jekyllrb.com">Jekyll</a>.
-          <a href="https://status.johnsy.com">System status</a>.
-        </p>
-      </div>
-    </footer>
-
-    <script>
-      document.getElementById("current-year").textContent =
-        new Date().getFullYear();
-    </script>
+    {% include site-footer.html %}
   </body>
 </html>

@@ -136,10 +136,54 @@ jobs:
       - name: Run the CI build
         run: mise run cibuild
 
+  site:
+    needs: commit-messages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Mise
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          cache: true
+          install_args: ruby
+
+      - name: Build the site page with the johnsy.com chrome
+        run: mise run site
+
+      - name: Check the built page has the chrome
+        run: mise run check-site
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+
+  # The page fetches the johnsy.com chrome when it is built, so a deployment picks up changes to the main site.
+  # Run this workflow by hand to deploy without a commit.
+  deploy:
+    needs: ci
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
   # Stable check name for the branch ruleset: the matrix job names change whenever
   # ci/ruby_versions.json does, so the ruleset requires this aggregate instead.
   ci:
-    needs: [glyptodont, commit-messages, docker, build]
+    needs: [glyptodont, commit-messages, docker, build, site]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
