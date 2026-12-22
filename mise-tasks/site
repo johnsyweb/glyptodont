@@ -1,0 +1,9 @@
+#!/bin/sh
+#MISE description="Build the site page with the johnsy.com chrome into _site"
+#MISE depends=["site-chrome"]
+# Usage: mise run site   (then open _site/index.html)
+set -eu
+
+export BUNDLE_GEMFILE=docs/Gemfile
+bundle install --quiet
+bundle exec jekyll build --source docs --destination _site
