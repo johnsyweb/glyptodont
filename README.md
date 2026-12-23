@@ -110,6 +110,8 @@ header, navigation and footer of [johnsy.com](https://www.johnsy.com/), which pu
 changes to the main site and nothing is republished because the main site changed. Breadcrumbs and
 everything else on the page stay here.
 
+- Release Please updates the version the page advertises, between the `x-release-please` comments, in
+  each release pull request.
 - `mise run site` fetches the chrome and builds the page into `_site` with Jekyll (`docs/Gemfile`);
   `mise run site-chrome` fetches it alone, and `mise run check-site` checks the built page.
 - CI builds and checks the page on every push and pull request. It deploys to GitHub Pages from
