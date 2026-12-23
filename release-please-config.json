@@ -5,6 +5,7 @@
       "release-type": "ruby",
       "version-file": "lib/glyptodont/version.rb",
       "changelog-path": "CHANGELOG.md",
+      "extra-files": ["docs/index.html"],
       "include-component-in-tag": false,
       "include-v-in-tag": true
     }
