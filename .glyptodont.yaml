@@ -1,6 +1,6 @@
 ---
 threshold: 1
-max_age_in_days: 1
+max_age_in_days: 30
 documentation_files:
   - README.md
   - CHANGELOG.md
