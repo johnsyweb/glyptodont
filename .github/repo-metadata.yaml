@@ -1,0 +1,8 @@
+description: "Use this gem or Docker image if you've ever deployed code to production without doing your to-dos"
+homepage: "https://www.johnsy.com/glyptodont/"
+topics:
+  - ruby
+  - rubygem
+  - docker
+  - todo
+  - continuous-integration
